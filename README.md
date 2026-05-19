@@ -158,4 +158,3 @@ git push -u origin main
 2. All screenshot files with exact names listed above.
 3. Optional:
    app demo GIF name if you want a demo section.
-
