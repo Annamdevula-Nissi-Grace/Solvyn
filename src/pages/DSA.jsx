@@ -1,7 +1,7 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { T, inputStyle as inp } from "../utils/theme.js";
 import { db } from "../utils/storage.js";
-import { claude } from "../utils/claude.js";
+import { generateAI } from "../utils/ai.js";
 import { getStudentConfig } from "../utils/classifier.js";
 import { DSA as DSA_DATA } from "../data/dsa.js";
 import Card from "../components/ui/Card.jsx";
@@ -37,29 +37,29 @@ export default function DSA({ profile }) {
 
     const getHint = async () => {
       setHL(true); setHint("");
-      try { setHint(await claude(`Problem: "${prob.title}" (${prob.concept}). Student approach: "${approach||"not written"}". Give a Socratic hint — push them to think, don't solve. 2-3 sentences max.`,`DSA coach. Company: ${(profile?.companies||["Microsoft"])[0]}.`)); }
+      try { setHint(await generateAI(`Problem: "${prob.title}" (${prob.concept}). Student approach: "${approach||"not written"}". Give a Socratic hint â€” push them to think, don't solve. 2-3 sentences max.`,`DSA coach. Company: ${(profile?.companies||["Microsoft"])[0]}.`)); }
       catch(e){setHint("Error: "+e.message);} setHL(false);
     };
 
     const getSol = async () => {
       setSL(true); setSolution("");
-      try { setSolution(await claude(`Full solution for "${prob.title}": 1) Plain English approach 2) Python code with comments 3) Time O(?) Space O(?) 4) How to explain in 30 seconds in interview. Under 400 words.`,`DSA expert. Student level: ${profile?.codingLevel||2}/6.`)); }
+      try { setSolution(await generateAI(`Full solution for "${prob.title}": 1) Plain English approach 2) Python code with comments 3) Time O(?) Space O(?) 4) How to explain in 30 seconds in interview. Under 400 words.`,`DSA expert. Student level: ${profile?.codingLevel||2}/6.`)); }
       catch(e){setSolution("Error: "+e.message);} setSL(false);
     };
 
     const evalApproach = async () => {
       if(!approach.trim())return;
       setFL(true); setFeedback("");
-      try { setFeedback(await claude(`Student explained approach to "${prob.title}": "${approach}". Score X/10. What's good. What's missing. Improved version for ${(profile?.companies||["Microsoft"])[0]} interview. Under 200 words.`,"Strict technical interviewer.")); }
+      try { setFeedback(await generateAI(`Student explained approach to "${prob.title}": "${approach}". Score X/10. What's good. What's missing. Improved version for ${(profile?.companies||["Microsoft"])[0]} interview. Under 200 words.`,"Strict technical interviewer.")); }
       catch(e){setFeedback("Error: "+e.message);} setFL(false);
     };
 
     return (
       <div style={{animation:"fi .2s ease"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
-          <Button ch="← Back" onClick={()=>{setActive(null);setApproach("");setHint("");setSolution("");setFeedback("");setTab("attempt");}}/>
-          <div style={{fontSize:13,color:T.text2}}>{selTopic} › Level {prob.id}</div>
-          {done&&<Tag ch="✓ Completed" color="green"/>}
+          <Button ch="â† Back" onClick={()=>{setActive(null);setApproach("");setHint("");setSolution("");setFeedback("");setTab("attempt");}}/>
+          <div style={{fontSize:13,color:T.text2}}>{selTopic} â€º Level {prob.id}</div>
+          {done&&<Tag ch="âœ“ Completed" color="green"/>}
         </div>
 
         <div style={{background:T.bg2,border:`1px solid ${T.border}`,borderRadius:14,overflow:"hidden",marginBottom:16}}>
@@ -68,7 +68,7 @@ export default function DSA({ profile }) {
             <span style={{fontSize:16,fontWeight:700,color:T.text}}>{prob.title}</span>
             <span style={{fontSize:11,padding:"2px 8px",borderRadius:99,background:diffColor[prob.diff]+"20",color:diffColor[prob.diff],fontFamily:"'Space Mono',monospace"}}>{prob.diff.toUpperCase()}</span>
             <span style={{marginLeft:"auto",fontFamily:"'Space Mono',monospace",fontSize:12,color:T.a4}}>+{prob.xp} XP</span>
-            <a href={prob.lc} target="_blank" rel="noreferrer" style={{fontSize:12,color:T.accent,textDecoration:"none"}}>LeetCode ↗</a>
+            <a href={prob.lc} target="_blank" rel="noreferrer" style={{fontSize:12,color:T.accent,textDecoration:"none"}}>LeetCode â†—</a>
           </div>
           <div style={{padding:"16px 20px"}}>
             <div style={{fontSize:14,color:T.text,lineHeight:1.7,marginBottom:8}}>{prob.desc}</div>
@@ -83,12 +83,12 @@ export default function DSA({ profile }) {
         </div>
 
         {tab==="attempt"&&<Card ch={<>
-          <SH ch="Write Your Approach First — Then Get Help"/>
+          <SH ch="Write Your Approach First â€” Then Get Help"/>
           <textarea value={approach} onChange={e=>setApproach(e.target.value)} placeholder="Think out loud: What data structure? What's step 1? Time complexity? Don't worry about being perfect..." rows={5} style={{...inp,resize:"vertical",lineHeight:1.6,marginBottom:10}}/>
           <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
             <Button ch={hL?<Dots/>:"Get Hint"} onClick={getHint} disabled={hL}/>
-            <Button ch="Full Solution →" v="primary" onClick={()=>setTab("solution")}/>
-            {!done&&<Button ch={`✓ Mark Done (+${prob.xp} XP)`} v="green" onClick={()=>markDone(selTopic,prob.id)} style={{marginLeft:"auto"}}/>}
+            <Button ch="Full Solution â†’" v="primary" onClick={()=>setTab("solution")}/>
+            {!done&&<Button ch={`âœ“ Mark Done (+${prob.xp} XP)`} v="green" onClick={()=>markDone(selTopic,prob.id)} style={{marginLeft:"auto"}}/>}
           </div>
           {(hint||hL)&&<div style={{marginTop:12,padding:"12px 14px",background:"rgba(99,102,241,.06)",borderLeft:`3px solid ${T.accent}`,borderRadius:"0 10px 10px 0",fontSize:13,lineHeight:1.75,color:T.text}}>{hL?<Dots/>:hint}</div>}
         </>}/>}
@@ -99,7 +99,7 @@ export default function DSA({ profile }) {
             <strong style={{color:T.a4}}>Format:</strong> "The problem asks me to... My approach is... I'll use [data structure] because... Time complexity is..."
           </div>
           <textarea value={approach} onChange={e=>setApproach(e.target.value)} placeholder="Explain your solution step by step as if talking to a real interviewer..." rows={5} style={{...inp,resize:"vertical",marginBottom:10}}/>
-          <Button ch={fL?<Dots/>:"Evaluate My Explanation →"} v="amber" onClick={evalApproach} disabled={fL}/>
+          <Button ch={fL?<Dots/>:"Evaluate My Explanation â†’"} v="amber" onClick={evalApproach} disabled={fL}/>
           {(feedback||fL)&&<div style={{marginTop:12,padding:"12px 14px",background:T.bg3,borderRadius:10,fontSize:13,lineHeight:1.75,color:T.text,whiteSpace:"pre-wrap"}}>{fL?<Dots/>:feedback}</div>}
         </>}/>}
 
@@ -111,7 +111,7 @@ export default function DSA({ profile }) {
           {!solution&&!sL&&<div style={{textAlign:"center",padding:"24px 0",color:T.text3,fontSize:13}}>Try the problem yourself first! Then load the solution.</div>}
           {sL&&<div style={{display:"flex",gap:8,color:T.text2,fontSize:13}}><Dots/> Loading...</div>}
           {solution&&<div style={{fontSize:13,lineHeight:1.85,color:T.text,whiteSpace:"pre-wrap"}}>{solution}</div>}
-          {solution&&!done&&<div style={{marginTop:14}}><Button ch={`✓ Mark Complete (+${prob.xp} XP)`} v="green" full onClick={()=>markDone(selTopic,prob.id)}/></div>}
+          {solution&&!done&&<div style={{marginTop:14}}><Button ch={`âœ“ Mark Complete (+${prob.xp} XP)`} v="green" full onClick={()=>markDone(selTopic,prob.id)}/></div>}
         </>}/>}
       </div>
     );
@@ -124,7 +124,7 @@ export default function DSA({ profile }) {
     return (
       <div style={{animation:"fi .2s ease"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:24}}>
-          <Button ch="← Topics" onClick={()=>setSelTopic(null)}/>
+          <Button ch="â† Topics" onClick={()=>setSelTopic(null)}/>
           <div style={{fontSize:20,fontWeight:700,color:T.text}}>{topic.icon} {selTopic}</div>
           <Tag ch={`${probs.filter(p=>completed[`${selTopic}_${p.id}`]).length}/${probs.length} done`} color="blue"/>
           {maxDiff!=="hard"&&<Tag ch={`${maxDiff.toUpperCase()} max (your level)`} color="amber"/>}
@@ -137,7 +137,7 @@ export default function DSA({ profile }) {
             return (
               <div key={lv.id} onClick={()=>!locked&&setActive({...lv,topic:selTopic})} style={{background:T.bg2,border:`1px solid ${done?T.a3+"40":locked?T.border:T.border2}`,borderRadius:12,padding:"16px 20px",cursor:locked?"not-allowed":"pointer",opacity:locked?.5:1,display:"flex",alignItems:"center",gap:14,transition:"all .15s"}}>
                 <div style={{width:42,height:42,borderRadius:"50%",background:done?T.a3+"20":locked?T.bg3:topic.color+"20",border:`2px solid ${done?T.a3:locked?T.border:topic.color}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:700,color:done?T.a3:locked?T.text3:topic.color,flexShrink:0}}>
-                  {done?"✓":locked?"🔒":lv.id}
+                  {done?"âœ“":locked?"ðŸ”’":lv.id}
                 </div>
                 <div style={{flex:1}}>
                   <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:3}}>
@@ -148,14 +148,14 @@ export default function DSA({ profile }) {
                 </div>
                 <div style={{textAlign:"right",flexShrink:0}}>
                   <div style={{fontFamily:"'Space Mono',monospace",fontSize:13,color:done?T.a3:T.a4}}>+{lv.xp} XP</div>
-                  {!locked&&!done&&<div style={{fontSize:11,color:T.text3,marginTop:2}}>Start →</div>}
+                  {!locked&&!done&&<div style={{fontSize:11,color:T.text3,marginTop:2}}>Start â†’</div>}
                 </div>
               </div>
             );
           })}
         </div>
         {maxDiff!=="hard"&&<div style={{marginTop:16,padding:"12px 16px",background:"rgba(245,158,11,.06)",border:"1px solid rgba(245,158,11,.2)",borderRadius:10,fontSize:13,color:T.a4}}>
-          🔒 Medium/Hard problems unlock as you level up. Current plan: <strong>{cfg.dsaConfig.label}</strong> — based on your {cfg.type==="SERVICE_ASPIRANT"?"service company target":"target LPA"}. Update profile to unlock harder levels.
+          ðŸ”’ Medium/Hard problems unlock as you level up. Current plan: <strong>{cfg.dsaConfig.label}</strong> â€” based on your {cfg.type==="SERVICE_ASPIRANT"?"service company target":"target LPA"}. Update profile to unlock harder levels.
         </div>}
       </div>
     );
@@ -166,7 +166,7 @@ export default function DSA({ profile }) {
     <div style={{animation:"fi .2s ease"}}>
       <div style={{marginBottom:24}}>
         <div style={{fontSize:22,fontWeight:700,color:T.text}}>DSA Learning Paths</div>
-        <div style={{fontSize:13,color:T.text2,marginTop:4}}>Level-by-level · Unlock as you progress · Personalized to {cfg.dsaConfig.label}</div>
+        <div style={{fontSize:13,color:T.text2,marginTop:4}}>Level-by-level Â· Unlock as you progress Â· Personalized to {cfg.dsaConfig.label}</div>
       </div>
 
       <Card ch={<>
@@ -207,7 +207,7 @@ export default function DSA({ profile }) {
               </div>
               <div style={{display:"flex",justifyContent:"space-between",marginTop:6}}>
                 <span style={{fontSize:11,color:T.text3}}>{pct}%</span>
-                <span style={{fontSize:11,color:data.color}}>Go →</span>
+                <span style={{fontSize:11,color:data.color}}>Go â†’</span>
               </div>
             </div>
           );
@@ -216,3 +216,6 @@ export default function DSA({ profile }) {
     </div>
   );
 }
+
+
+

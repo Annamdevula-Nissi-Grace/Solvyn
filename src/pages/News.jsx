@@ -1,6 +1,6 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { T } from "../utils/theme.js";
-import { claude } from "../utils/claude.js";
+import { generateAI } from "../utils/ai.js";
 import Card from "../components/ui/Card.jsx";
 import Button from "../components/ui/Button.jsx";
 import { Loader as Dots } from "../components/ui/Loader.jsx";
@@ -17,19 +17,19 @@ export default function News({ profile }) {
     setLoading(l=>({...l,[co]:true}));
     setNews(d=>({...d,[co]:""}));
     try {
-      const r = await claude(
+      const r = await generateAI(
         `Search the web RIGHT NOW for the latest news about ${co} (past 2-3 weeks). Find specifically:
 
-🔥 VACANCIES & HIRING
+ðŸ”¥ VACANCIES & HIRING
 Any open internships, jobs, campus drives by ${co} in India for freshers/students. Include: role names, eligibility, deadlines, apply links.
 
-🏆 HACKATHONS & COMPETITIONS
+ðŸ† HACKATHONS & COMPETITIONS
 Any upcoming hackathons, coding contests, challenges by ${co}. Include dates, registration links.
 
-📜 FREE CERTIFICATIONS & COURSES
+ðŸ“œ FREE CERTIFICATIONS & COURSES
 Free learning programs, certifications, or training by ${co} for students.
 
-📢 KEY ANNOUNCEMENTS
+ðŸ“¢ KEY ANNOUNCEMENTS
 2-3 major updates from ${co} in AI/products/hiring students should know about.
 
 Format each section with bullet points. Include actual dates and links you find. If nothing found in a category, write "None found this week."`,
@@ -47,9 +47,9 @@ Format each section with bullet points. Include actual dates and links you find.
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12,marginBottom:20}}>
         <div>
           <div style={{fontSize:22,fontWeight:700,color:T.text}}>Company News & Opportunities</div>
-          <div style={{fontSize:13,color:T.text2,marginTop:4}}>Live web search · Vacancies · Hackathons · Free certifications · Latest announcements</div>
+          <div style={{fontSize:13,color:T.text2,marginTop:4}}>Live web search Â· Vacancies Â· Hackathons Â· Free certifications Â· Latest announcements</div>
         </div>
-        <Button ch="🌐 Fetch Live News" v="primary" onClick={()=>fetchNews(sel)} disabled={loading[sel]}/>
+        <Button ch="ðŸŒ Fetch Live News" v="primary" onClick={()=>fetchNews(sel)} disabled={loading[sel]}/>
       </div>
 
       <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:20}}>
@@ -71,9 +71,9 @@ Format each section with bullet points. Include actual dates and links you find.
         </div>
         {!news[sel]&&!loading[sel]&&(
           <div style={{textAlign:"center",padding:"48px 20px"}}>
-            <div style={{fontSize:40,marginBottom:12}}>🌐</div>
+            <div style={{fontSize:40,marginBottom:12}}>ðŸŒ</div>
             <div style={{fontSize:15,fontWeight:500,color:T.text,marginBottom:6}}>Fetch live news for {sel}</div>
-            <div style={{fontSize:13,color:T.text2}}>Claude will search the web for vacancies, hackathons, free certifications, and latest news</div>
+            <div style={{fontSize:13,color:T.text2}}>Gemini with Google Search will fetch vacancies, hackathons, free certifications, and latest news</div>
           </div>
         )}
         {loading[sel]&&<div style={{textAlign:"center",padding:"40px 0"}}><Dots/><div style={{fontSize:13,color:T.text2,marginTop:12}}>Searching the web for {sel} opportunities...</div></div>}
@@ -82,3 +82,6 @@ Format each section with bullet points. Include actual dates and links you find.
     </div>
   );
 }
+
+
+

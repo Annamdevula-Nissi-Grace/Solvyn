@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { db as firebaseDb } from "../../firebase";
 import { T, inputStyle as inp } from "../../utils/theme.js";
 import { db } from "../../utils/storage.js";
 import { classifyStudent } from "../../utils/classifier.js";
@@ -46,6 +48,17 @@ export default function Onboarding({ user, onDone }) {
     setSaving(true);
     const type = classifyStudent(finalAns);
     const profile = { ...finalAns, studentType: type, email: user.email, onboarded: true, startDate: new Date().toISOString().split("T")[0] };
+    if (user?.uid) {
+      await setDoc(
+        doc(firebaseDb, "users", user.uid),
+        {
+          onboarded: true,
+          profile,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    }
     db.set(`profile_${user.email}`, profile);
     const users = db.get("users",{}); if(users[user.email]){users[user.email].onboarded=true;db.set("users",users);}
     db.set("cu",{...user,onboarded:true});

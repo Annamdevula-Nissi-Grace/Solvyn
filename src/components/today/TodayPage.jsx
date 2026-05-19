@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { T } from "../../utils/theme.js";
 import { db } from "../../utils/storage.js";
-import { claude } from "../../utils/claude.js";
+import { generateAI } from "../../utils/ai.js";
 import { getStudentConfig } from "../../utils/classifier.js";
 import Card from "../ui/Card.jsx";
 import Button from "../ui/Button.jsx";
@@ -24,14 +24,14 @@ export default function TodayPage({ profile }) {
   const genPlan = async () => {
     setLoading(true); setPlan("");
     try {
-      const sys = `You are a strict career coach. Student type: ${cfg.type}. Target: ${(profile.companies||[]).join(",")}. Role: ${profile.targetRole||"SDE"}. Level: ${profile.codingLevel||2}/6. Available: ${profile.hours||1.5} hrs/day. Months left: ${profile.monthsLeft||9}. Weakest: ${profile.weakest||"DSA"}. Give SPECIFIC daily plan — exact topic names, problem names, time blocks. No vague advice.`;
-      setPlan(await claude(`Day ${dayNum} plan (${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}):
+      const sys = `You are a strict career coach. Student type: ${cfg.type}. Target: ${(profile.companies||[]).join(",")}. Role: ${profile.targetRole||"SDE"}. Level: ${profile.codingLevel||2}/6. Available: ${profile.hours||1.5} hrs/day. Months left: ${profile.monthsLeft||9}. Weakest: ${profile.weakest||"DSA"}. Give SPECIFIC daily plan â€” exact topic names, problem names, time blocks. No vague advice.`;
+      setPlan(await generateAI(`Day ${dayNum} plan (${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}):
 Format exactly:
-⏰ MORNING: [specific task - exact topic/problem name - time]
-🌞 AFTERNOON: [specific task]
-🌙 EVENING: [specific task]
-🎯 TODAY'S GOAL: [one measurable outcome]
-⚠️ PRIORITY: [most important thing NOT to skip]
+â° MORNING: [specific task - exact topic/problem name - time]
+ðŸŒž AFTERNOON: [specific task]
+ðŸŒ™ EVENING: [specific task]
+ðŸŽ¯ TODAY'S GOAL: [one measurable outcome]
+âš ï¸ PRIORITY: [most important thing NOT to skip]
 Under 200 words.`,sys));
     } catch(e){setPlan("Error: "+e.message);}
     setLoading(false);
@@ -49,10 +49,10 @@ Under 200 words.`,sys));
     <div style={{animation:"fi .2s ease"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12,marginBottom:24}}>
         <div>
-          <div style={{fontSize:22,fontWeight:700,color:T.text}}>{greeting}, {name}! 👋</div>
-          <div style={{fontSize:13,color:T.text2,marginTop:4}}>{new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} · <span style={{color:T.a4}}>Day {dayNum}</span> · <span style={{color:cfg.color}}>{cfg.label}</span></div>
+          <div style={{fontSize:22,fontWeight:700,color:T.text}}>{greeting}, {name}! ðŸ‘‹</div>
+          <div style={{fontSize:13,color:T.text2,marginTop:4}}>{new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} Â· <span style={{color:T.a4}}>Day {dayNum}</span> Â· <span style={{color:cfg.color}}>{cfg.label}</span></div>
         </div>
-        <Button ch={<>⚡ Day {dayNum} Plan</>} v="primary" onClick={genPlan} disabled={loading}/>
+        <Button ch={<>âš¡ Day {dayNum} Plan</>} v="primary" onClick={genPlan} disabled={loading}/>
       </div>
 
       <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:20}}>
@@ -65,13 +65,13 @@ Under 200 words.`,sys));
       </div>
 
       {/* Urgency banner */}
-      {cfg.urgency==="high"&&<div style={{padding:"12px 18px",background:"rgba(239,68,68,.08)",border:"1px solid rgba(239,68,68,.2)",borderRadius:12,marginBottom:20,fontSize:13,color:"#ef4444"}}>🔥 <strong>Placement Critical Mode:</strong> {cfg.message}</div>}
+      {cfg.urgency==="high"&&<div style={{padding:"12px 18px",background:"rgba(239,68,68,.08)",border:"1px solid rgba(239,68,68,.2)",borderRadius:12,marginBottom:20,fontSize:13,color:"#ef4444"}}>ðŸ”¥ <strong>Placement Critical Mode:</strong> {cfg.message}</div>}
 
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
         <div style={{display:"flex",flexDirection:"column",gap:14}}>
           <Card ch={<>
-            <SH ch={`Day ${dayNum} — AI Generated Plan`}/>
-            {!plan&&!loading&&<div style={{textAlign:"center",padding:"28px 0"}}><div style={{fontSize:30,marginBottom:8}}>📅</div><div style={{fontSize:13,color:T.text2}}>Click the button above for your exact today's schedule</div></div>}
+            <SH ch={`Day ${dayNum} â€” AI Generated Plan`}/>
+            {!plan&&!loading&&<div style={{textAlign:"center",padding:"28px 0"}}><div style={{fontSize:30,marginBottom:8}}>ðŸ“…</div><div style={{fontSize:13,color:T.text2}}>Click the button above for your exact today's schedule</div></div>}
             {loading&&<div style={{display:"flex",gap:8,alignItems:"center",color:T.text2,fontSize:13,padding:"8px 0"}}><Dots/> Building your plan...</div>}
             {plan&&<div style={{fontSize:13,lineHeight:1.85,color:T.text,whiteSpace:"pre-wrap"}}>{plan}</div>}
           </>}/>
@@ -84,7 +84,7 @@ Under 200 words.`,sys));
             </div>
             {items.map((item,i)=>(
               <div key={i} onClick={()=>toggle(i)} style={{display:"flex",alignItems:"flex-start",gap:10,padding:"9px 0",borderBottom:i<items.length-1?`1px solid ${T.border}`:"none",cursor:"pointer"}}>
-                <div style={{width:17,height:17,borderRadius:4,border:`1px solid ${checks[i]?T.a3:T.border2}`,background:checks[i]?T.a3:"transparent",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,color:"#000",flexShrink:0,marginTop:1}}>{checks[i]?"✓":""}</div>
+                <div style={{width:17,height:17,borderRadius:4,border:`1px solid ${checks[i]?T.a3:T.border2}`,background:checks[i]?T.a3:"transparent",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,color:"#000",flexShrink:0,marginTop:1}}>{checks[i]?"âœ“":""}</div>
                 <span style={{fontSize:13,color:checks[i]?T.text3:T.text2,textDecoration:checks[i]?"line-through":"none"}}>{item}</span>
               </div>
             ))}
@@ -101,3 +101,6 @@ Under 200 words.`,sys));
     </div>
   );
 }
+
+
+

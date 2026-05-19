@@ -31,7 +31,7 @@ export default function App() {
     setUser(u);
     const p = db.get(`profile_${u.email}`, null);
     setProfile(p);
-    setScreen(p?.onboarded ? "app" : "onboarding");
+    setScreen(u?.onboarded || p?.onboarded ? "app" : "onboarding");
   };
   const handleOnboard = (p) => {
     setProfile(p);
