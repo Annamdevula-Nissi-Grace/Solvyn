@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { Logo } from "./components/auth/Auth.jsx";
+import { Logo, createDemoWorkspace } from "./components/auth/Auth.jsx";
 import Auth from "./components/auth/Auth.jsx";
 import Layout from "./components/layout/Layout.jsx";
 import ClassBanner from "./components/onboarding/ClassBanner.jsx";
@@ -44,7 +44,7 @@ export default function App() {
     setScreen("logo");
   };
 
-  if (screen === "logo") return <Logo onContinue={() => setScreen("auth")} />;
+  if (screen === "logo") return <Logo onContinue={() => setScreen("auth")} onDemo={() => createDemoWorkspace(handleAuth)} />;
   if (screen === "auth") return <Auth onAuth={handleAuth} />;
   if (screen === "onboarding") return <Onboarding user={user} onDone={handleOnboard} />;
   if (screen === "banner") return <ClassBanner profile={profile} onStart={() => setScreen("app")} />;
